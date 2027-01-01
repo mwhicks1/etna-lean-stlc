@@ -30,10 +30,10 @@ package «etna-lean-stlc-basalt» where
   buildDir := if fuzz then ".lake" / "build-fuzz" else defaultBuildDir
 
 /-- The STLC workload's properties under Basalt generators (`BasaltStlc.Gen`, `BasaltStlc.Naive`,
-`BasaltStlc.Props`). -/
+`BasaltStlc.Scoped`, `BasaltStlc.Props`). -/
 @[default_target] lean_lib BasaltStlc where
-  roots := #[`BasaltStlc.Gen, `BasaltStlc.Naive, `BasaltStlc.Props, `BasaltStlc.BytesBackend,
-    `BasaltStlc.Modes]
+  roots := #[`BasaltStlc.Gen, `BasaltStlc.Naive, `BasaltStlc.Scoped, `BasaltStlc.Props,
+    `BasaltStlc.BytesBackend, `BasaltStlc.Modes]
   moreLeancArgs := fuzzFlags
 
 /-- `etna_basalt STLC active <property|all> <strategy> [options]`. -/

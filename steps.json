@@ -139,7 +139,8 @@
     "basalt": [
       "basaltTyped",
       "basaltTypedSized",
-      "basaltNaive"
+      "basaltNaive",
+      "basaltScoped"
     ],
     "basaltModes": [
       "basaltTypedPlain",
@@ -162,7 +163,14 @@
       "basaltNaiveFuzz",
       "basaltNaiveFuzzCmp",
       "basaltNaiveHybrid",
-      "basaltNaiveHybridCmp"
+      "basaltNaiveHybridCmp",
+      "basaltScopedPlain",
+      "basaltScopedBytes",
+      "basaltScopedRandom",
+      "basaltScopedFuzz",
+      "basaltScopedFuzzCmp",
+      "basaltScopedHybrid",
+      "basaltScopedHybridCmp"
     ]
   },
   "capabilities": {

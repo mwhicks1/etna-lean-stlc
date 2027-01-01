@@ -8,7 +8,7 @@ A native Lean 4 port (no extraction) of ETNA's STLC workload: github.com/jwshii/
 [etna-rocq-stlc](https://github.com/alpaylan/etna-rocq-stlc)) and `workloads/Haskell/STLC`.
 `Expr.Bool` is named `EBool` to avoid clashing with Lean's `Bool`. The shared runner, test loop
 and property combinators come from [etna-lean-lib](https://github.com/alpaylan/etna-lean-lib).
-Three more strategies, in the `basalt/` subpackage, run the same properties under Basalt generators,
+Four more strategies, in the `basalt/` subpackage, run the same properties under Basalt generators,
 and each of them also under each of Basalt's backends ([Basalt strategies](#basalt-strategies)).
 Part of [ephyra](https://github.com/datadog-labs/ephyra) (bug quantification).
 
@@ -92,7 +92,7 @@ results/stlc-basalt-seed0.jsonl   the Basalt strategies' campaign
 - **Strategies**: `bespoke` (`BespokeGenerator.v`'s `gSized`: well-typed closed terms by weighted
   backtracking over variables, applications and introductions, `genExpr [] typ 5`) and
   `typeBased` (`TypeBasedGenerator.v`: derived `Arbitrary` for `Typ` and `Expr`).
-  `basaltTyped`, `basaltTypedSized` and `basaltNaive` are Basalt generators, in the `basalt/`
+  `basaltTyped`, `basaltTypedSized`, `basaltNaive` and `basaltScoped` are Basalt generators, in the `basalt/`
   subpackage, and `<generator><Mode>` runs one under one of Basalt's backends
   ([Basalt strategies](#basalt-strategies)).
 - **Mutations** (10): `shift_var_none`, `shift_var_all`, `shift_var_leq`, `shift_abs_no_incr`,
@@ -124,8 +124,8 @@ is in) and a `[tasks.bug]` block (the invariant the mutant breaks, and how).
 
 ## Basalt strategies
 
-Three more strategies, `basaltTyped`, `basaltTypedSized` and `basaltNaive`, run the same 2
-properties (the active `Impl.lean`'s `Spec.props`, called, not copied) under [Basalt](https://github.com/hgoldstein95/basalt)
+Four more strategies, `basaltTyped`, `basaltTypedSized`, `basaltNaive` and `basaltScoped`, run the
+same 2 properties (the active `Impl.lean`'s `Spec.props`, called, not copied) under [Basalt](https://github.com/hgoldstein95/basalt)
 (commit `08d314691a93f5c749e1bf578cc0b4d1736104d6`), a library of random generators for PBT. Each generator also runs under each of Basalt's backends, as
 the strategy `<generator><Mode>` ([Basalt's backends](#basalts-backends)).
 **Use `basaltTypedSized` for etna-cli experiments**: `basaltTyped` is unbounded and on the correct
@@ -164,6 +164,11 @@ test, so the inputs do not depend on the active mutant.
   `typeBased`, every constructor equally likely, depth at most 5, variables drawn from `[0, 4]`
   whatever the context and types arbitrary, so most terms are ill-typed and are discarded: a weak
   generator.
+- `basaltScoped`: `genExprScoped 5 0` (`basalt/BasaltStlc/Scoped.lean`): `basaltNaive`'s
+  constructors and types, but closed and well scoped (every variable's index is below the number of
+  binders around it, and `Var` is not drawn with none in scope), so only the types are left to
+  chance. On 10^4 draws (seed 7) the properties discard 43% of its terms (`basaltNaive`: 64%;
+  `basaltTypedSized`: none).
 
 Why the bound: Basalt proves `genType` and `genTerm` critical (almost surely terminating, with no
 finite bound on the expected cost; `GenType.lean`, `Termination.lean`, `Cost.lean` there). The sizes
@@ -181,14 +186,15 @@ build (under etna-cli the setup step does it, below); without it Lake builds Mat
 cd basalt
 lake exe cache get
 lake build
-lake exe etna_basalt STLC active <property|all> <basaltTyped|basaltTypedSized|basaltNaive> [--seed N] [--attempts N]
+lake exe etna_basalt STLC active <property|all> <basaltTyped|basaltTypedSized|basaltNaive|basaltScoped> [--seed N] [--attempts N]
 ```
 
 The JSON line is the root runner's. A run tests the Basalt property at its `IO` interpretation
 (SplitMix), the generator reseeded with `SplitMix.ofSeed seed` before each property, so it is
 deterministic in its seed and attempt budget. It makes at most `--attempts` attempts (discards
 included, default 200000) or stops at the first failure, as the root runner does. `size` is the
-strategy's (10 for `basaltTyped`, which takes none; 5 for `basaltTypedSized` and `basaltNaive`),
+strategy's (10 for `basaltTyped`, which takes none; 5 for `basaltTypedSized`, `basaltNaive` and
+`basaltScoped`),
 `gen_errors` is always 0 (a Basalt draw cannot fail), and there is no `--size` or `--shrink`.
 
 `steps.json` keys its setup, build and solve steps on the strategy (a `Match` over the tags
