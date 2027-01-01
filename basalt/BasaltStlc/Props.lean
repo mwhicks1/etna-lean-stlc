@@ -2,6 +2,7 @@ import Basalt.PBT.Property
 import EtnaLean.Runner
 import EtnaLean.STLC.Props
 import BasaltStlc.Gen
+import BasaltStlc.Naive
 /-!
 # ETNA STLC: the workload's properties as Basalt properties
 
@@ -32,13 +33,24 @@ def sizedDepth : Nat := 5
 def basaltTypedSized : Strategy :=
   ⟨"basaltTypedSized", fun G _ => (genTypedSized : WithSize G Expr).run sizedDepth, sizedDepth⟩
 
-def strategies : List Strategy := [basaltTyped, basaltTypedSized]
+/-- The weak generator (`BasaltStlc.Naive`): untyped terms of depth at most `sizedDepth`. -/
+def basaltNaive : Strategy := ⟨"basaltNaive", fun _ _ => genExprNaive sizedDepth, sizedDepth⟩
+
+def strategies : List Strategy := [basaltTyped, basaltTypedSized, basaltNaive]
+
+/-- With `BASALT_DESCRIBE` set, every test fails with `<pass|fail|discard> <inputs>`, so that a
+replay by Basalt's `measure` backend reports every test's inputs, not only a failing one's. -/
+initialize describeMode : Bool ← return (← IO.getEnv "BASALT_DESCRIBE").isSome
 
 /-- The property's result as a Basalt test: `none` discards, `some b` checks `b`. -/
 def verdict [Gen G] (r : Option Bool) (inputs : Unit → List String) : PropM G Unit :=
-  match r with
+  let shown (_ : Unit) : String := "[" ++ ", ".intercalate ((inputs ()).map Etna.jsonStr) ++ "]"
+  if describeMode then
+    let tag := match r with | none => "discard" | some true => "pass" | some false => "fail"
+    throw (.fail s!"{tag} {shown ()}")
+  else match r with
   | none => assume false
-  | some b => check b ⟨fun _ => "[" ++ ", ".intercalate ((inputs ()).map Etna.jsonStr) ++ "]"⟩
+  | some b => check b ⟨shown⟩
 
 /-- The property tests of one variant's properties `p`, under the term generator `gE`. -/
 def tests (gE : ExprGen) (p : Props) : List (String × Property) :=

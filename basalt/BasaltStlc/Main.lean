@@ -2,10 +2,15 @@ import Basalt.IO
 import EtnaLean.Runner
 import EtnaLean.STLC.Spec
 import BasaltStlc.Props
+import BasaltStlc.Modes
 /-!
 # `etna_basalt`: the workload's runner, with Basalt strategies
 
     lake exe etna_basalt STLC active <property|all> <strategy> [--seed N] [--attempts N]
+
+A strategy named by a generator (`BasaltStlc.strategies`) runs in this process, as below. A strategy
+`<generator><Mode>` runs the generator under one of Basalt's backends, in `basalt_plain` or
+`basalt_fuzz` (`BasaltStlc.Modes`).
 
 The same JSON line per (property, strategy) run as etna-lean-lib's `Etna.runMain`. A run is a
 Basalt property at the `IO` interpretation (SplitMix), with `ioGen` reseeded with
@@ -45,6 +50,11 @@ def runMain (args : List String) : IO UInt32 := do
   | w :: v :: p :: s :: rest =>
     if w != "STLC" then IO.eprintln s!"unknown workload {w}"; return 2
     if v != "active" then IO.eprintln s!"unknown variant {v}"; return 2
+    if let some (gen, m) := EtnaBasalt.parse (strategies.map (·.name)) s then
+      let names := (tests basaltTyped.gen STLC.Spec.props).map (·.1)
+      let sel := if p == "all" then names else names.filter (· == p)
+      if sel.isEmpty then IO.eprintln s!"unknown property {p}"; return 2
+      return ← EtnaBasalt.run s gen m v sel rest
     let some st := strategies.find? (·.name == s) | IO.eprintln s!"unknown strategy {s}"; return 2
     let ts := tests st.gen STLC.Spec.props
     let sel := if p == "all" then ts else ts.filter (·.1 == p)

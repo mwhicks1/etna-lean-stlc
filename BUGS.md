@@ -46,10 +46,10 @@ Total mutations: 10
 
 ## Framework Coverage
 
-| Property | bespoke | typeBased | basaltTyped | basaltTypedSized |
-|----------|--------:|----------:|------------:|-----------------:|
-| `SinglePreserve` | ✓ | ✓ | ✓ | ✓ |
-| `MultiPreserve` | ✓ | ✓ | ✓ | ✓ |
+| Property | bespoke | typeBased | basaltTyped | basaltTypedSized | basaltNaive | basaltTypedPlain | basaltTypedBytes | basaltTypedRandom | basaltTypedFuzz | basaltTypedFuzzCmp | basaltTypedHybrid | basaltTypedHybridCmp | basaltTypedSizedPlain | basaltTypedSizedBytes | basaltTypedSizedRandom | basaltTypedSizedFuzz | basaltTypedSizedFuzzCmp | basaltTypedSizedHybrid | basaltTypedSizedHybridCmp | basaltNaivePlain | basaltNaiveBytes | basaltNaiveRandom | basaltNaiveFuzz | basaltNaiveFuzzCmp | basaltNaiveHybrid | basaltNaiveHybridCmp |
+|----------|--------:|----------:|------------:|-----------------:|------------:|-----------------:|-----------------:|------------------:|----------------:|-------------------:|------------------:|---------------------:|----------------------:|----------------------:|-----------------------:|---------------------:|------------------------:|-----------------------:|--------------------------:|-----------------:|-----------------:|------------------:|----------------:|-------------------:|------------------:|---------------------:|
+| `SinglePreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `MultiPreserve` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## Bug Details
 

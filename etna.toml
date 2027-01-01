@@ -2,7 +2,34 @@ name = "stlc-lean"
 language = "Lean"
 description = "Simply Typed Lambda Calculus property-based testing workload (Lean 4, Plausible and Basalt)."
 
-strategies = ["bespoke", "typeBased", "basaltTyped", "basaltTypedSized"]
+strategies = [
+  "bespoke",
+  "typeBased",
+  "basaltTyped",
+  "basaltTypedSized",
+  "basaltNaive",
+  "basaltTypedPlain",
+  "basaltTypedBytes",
+  "basaltTypedRandom",
+  "basaltTypedFuzz",
+  "basaltTypedFuzzCmp",
+  "basaltTypedHybrid",
+  "basaltTypedHybridCmp",
+  "basaltTypedSizedPlain",
+  "basaltTypedSizedBytes",
+  "basaltTypedSizedRandom",
+  "basaltTypedSizedFuzz",
+  "basaltTypedSizedFuzzCmp",
+  "basaltTypedSizedHybrid",
+  "basaltTypedSizedHybridCmp",
+  "basaltNaivePlain",
+  "basaltNaiveBytes",
+  "basaltNaiveRandom",
+  "basaltNaiveFuzz",
+  "basaltNaiveFuzzCmp",
+  "basaltNaiveHybrid",
+  "basaltNaiveHybridCmp",
+]
 
 mutations = [
   "shift_var_none",
